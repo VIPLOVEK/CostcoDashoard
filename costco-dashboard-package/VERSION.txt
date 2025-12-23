@@ -1,0 +1,12 @@
+Costco Expense Dashboard v1.0.0
+Cross-Platform Package
+Last Updated: December 2025
+
+Features:
+- Cross-platform support (Windows, macOS, Linux)
+- Zero dependencies for standalone mode
+- Multiple server options (Python, Node.js, PHP)
+- Comprehensive expense analytics
+- Product image gallery
+- 15+ interactive visualizations
+

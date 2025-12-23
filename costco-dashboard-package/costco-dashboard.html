@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Costco Expense Dashboard - Enhanced</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            color: #667eea;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-card .sub-value {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-container-large {
+            position: relative;
+            height: 400px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        .table-container h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .positive {
+            color: #28a745;
+        }
+
+        .negative {
+            color: #dc3545;
+        }
+
+        .file-input-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .file-input-container input[type="file"] {
+            margin: 10px;
+            padding: 10px;
+        }
+
+        .file-input-container button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .file-input-container button:hover {
+            background: #5568d3;
+        }
+
+        .file-input-container.drag-over {
+            background: #f0f4ff;
+            border: 2px dashed #667eea;
+        }
+
+        .file-input-container p {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .section-title {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 30px 0 20px 0;
+            font-size: 1.8em;
+            color: #333;
+            text-align: center;
+        }
+
+        .product-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 200px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .product-amount {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .product-frequency {
+            color: #999;
+        }
+
+        .image-loading {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Costco Expense Dashboard</h1>
+            <p>Comprehensive analysis of your Costco spending</p>
+        </div>
+
+        <div class="file-input-container" id="fileInputContainer">
+            <input type="file" id="fileInput" accept=".json" />
+            <button onclick="loadFile()">Load JSON File</button>
+            <p>or drag and drop your JSON file here</p>
+            <span id="fileStatus"></span>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <!-- Stats will be populated here -->
+        </div>
+
+        <div class="section-title">📊 Spending Overview</div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>Spending Over Time</h2>
+                <div class="chart-container">
+                    <canvas id="spendingChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Monthly Spending Trend</h2>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Spending by Warehouse</h2>
+                <div class="chart-container">
+                    <canvas id="warehouseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Spending by Day of Week</h2>
+                <div class="chart-container">
+                    <canvas id="dayOfWeekChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Spending by Time of Day</h2>
+                <div class="chart-container">
+                    <canvas id="timeOfDayChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Transaction Size Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="transactionSizeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">🛒 Shopping Patterns</div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>Transaction Types</h2>
+                <div class="chart-container">
+                    <canvas id="transactionTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Average Items per Transaction</h2>
+                <div class="chart-container">
+                    <canvas id="itemsPerTransactionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Tax Rate Analysis</h2>
+                <div class="chart-container">
+                    <canvas id="taxRateChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Savings Over Time</h2>
+                <div class="chart-container">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">📦 Product Analysis</div>
+        
+        <div class="table-container">
+            <h2>🖼️ Top Products Gallery</h2>
+            <div class="product-gallery" id="productGallery">
+                <!-- Product cards will be populated here -->
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card full-width">
+                <h2>Top Items by Total Spent</h2>
+                <div class="chart-container-large">
+                    <canvas id="topItemsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Top Items by Frequency</h2>
+                <div class="chart-container-large">
+                    <canvas id="topItemsFrequencyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h2>Most Expensive Single Items</h2>
+                <div class="chart-container-large">
+                    <canvas id="expensiveItemsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">📋 Transaction Details</div>
+        <div class="table-container">
+            <h2>Recent Transactions</h2>
+            <table id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Warehouse</th>
+                        <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Type</th>
+                        <th>Savings</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsBody">
+                    <!-- Transactions will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let costcoData = [];
+        let charts = {};
+
+        // Load data from file input
+        function loadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a JSON file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    costcoData = JSON.parse(e.target.result);
+                    document.getElementById('fileStatus').textContent = `✓ Loaded ${costcoData.length} transactions`;
+                    processData();
+                } catch (error) {
+                    alert('Error parsing JSON file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Auto-load JSON files if available (only works with server)
+        window.addEventListener('DOMContentLoaded', function() {
+            // Try to find any costco JSON file in the same directory
+            const possibleFiles = [
+                'costco-2025-12-23T19_21_44.343Z.json',
+                'costco.json',
+                'data.json'
+            ];
+            
+            let fileFound = false;
+            
+            // Try each possible filename
+            const tryLoadFile = (index) => {
+                if (index >= possibleFiles.length) {
+                    if (!fileFound) {
+                        document.getElementById('fileStatus').textContent = 'Ready - Click "Load JSON File" or drag & drop a JSON file';
+                    }
+                    return;
+                }
+                
+                fetch(possibleFiles[index])
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('File not found');
+                    })
+                    .then(data => {
+                        costcoData = data;
+                        fileFound = true;
+                        document.getElementById('fileStatus').textContent = `✓ Auto-loaded ${costcoData.length} transactions from ${possibleFiles[index]}`;
+                        processData();
+                    })
+                    .catch(error => {
+                        // Try next file
+                        tryLoadFile(index + 1);
+                    });
+            };
+            
+            tryLoadFile(0);
+        });
+        
+        // Add drag and drop support
+        window.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const container = document.querySelector('.container');
+            
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                container.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            // Highlight drop area
+            const fileInputContainer = document.getElementById('fileInputContainer');
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                container.addEventListener(eventName, highlight, false);
+                fileInputContainer.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                container.addEventListener(eventName, unhighlight, false);
+                fileInputContainer.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight(e) {
+                fileInputContainer.classList.add('drag-over');
+            }
+            
+            function unhighlight(e) {
+                fileInputContainer.classList.remove('drag-over');
+            }
+            
+            // Handle dropped files
+            container.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type === 'application/json' || file.name.endsWith('.json')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            try {
+                                costcoData = JSON.parse(e.target.result);
+                                document.getElementById('fileStatus').textContent = `✓ Loaded ${costcoData.length} transactions from ${file.name}`;
+                                processData();
+                            } catch (error) {
+                                alert('Error parsing JSON file: ' + error.message);
+                            }
+                        };
+                        reader.readAsText(file);
+                    } else {
+                        alert('Please drop a JSON file');
+                    }
+                }
+            }
+        });
+
+        function processData() {
+            calculateStats();
+            createCharts();
+            populateTransactionsTable();
+            populateProductGallery();
+        }
+
+        function getProductImage(productName) {
+            // Clean product name for image search
+            const cleanName = productName
+                .replace(/[^a-zA-Z0-9\s]/g, '')
+                .split(' ')
+                .filter(word => word.length > 2)
+                .slice(0, 2)
+                .join(' ')
+                .toLowerCase();
+            
+            // Create a consistent hash for the product name
+            const hash = productName.split('').reduce((acc, char) => {
+                return ((acc << 5) - acc) + char.charCodeAt(0);
+            }, 0);
+            const imageId = Math.abs(hash) % 1000;
+            
+            // Try to use Unsplash with product-specific search
+            // Fallback to Picsum with seeded hash for consistency
+            const searchTerm = cleanName || 'grocery';
+            return `https://source.unsplash.com/400x300/?${encodeURIComponent(searchTerm)}&sig=${imageId}`;
+        }
+
+        function getProductEmoji(productName) {
+            const name = productName.toLowerCase();
+            if (name.includes('milk') || name.includes('cheese') || name.includes('yogurt')) return '🥛';
+            if (name.includes('banana') || name.includes('apple') || name.includes('grape') || name.includes('orange') || name.includes('lemon') || name.includes('mandarin')) return '🍎';
+            if (name.includes('cucumber') || name.includes('tomato') || name.includes('spinach') || name.includes('onion') || name.includes('carrot') || name.includes('peas') || name.includes('mushroom') || name.includes('avocado')) return '🥬';
+            if (name.includes('chicken') || name.includes('beef') || name.includes('pork') || name.includes('fish') || name.includes('shrimp') || name.includes('tilapia') || name.includes('thigh')) return '🍗';
+            if (name.includes('rice') || name.includes('pasta') || name.includes('bread') || name.includes('bun') || name.includes('cereal')) return '🍞';
+            if (name.includes('nut') || name.includes('seed') || name.includes('almond') || name.includes('walnut') || name.includes('cashew') || name.includes('chia')) return '🥜';
+            if (name.includes('chocolate') || name.includes('candy') || name.includes('snack')) return '🍫';
+            if (name.includes('egg')) return '🥚';
+            if (name.includes('tire') || name.includes('auto')) return '🚗';
+            return '🛒';
+        }
+
+        async function populateProductGallery() {
+            const gallery = document.getElementById('productGallery');
+            gallery.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 20px;"><div class="image-loading" style="margin: 0 auto;"></div><p style="margin-top: 10px;">Loading product images...</p></div>';
+
+            // Get top items
+            const salesData = costcoData.filter(t => t.transactionType === 'Sales');
+            const itemData = {};
+            const itemFrequency = {};
+
+            salesData.forEach(t => {
+                if (t.itemArray) {
+                    t.itemArray.forEach(item => {
+                        if (item.amount && item.amount > 0) {
+                            const itemName = item.itemDescription01 || 'Unknown';
+                            itemData[itemName] = (itemData[itemName] || 0) + Math.abs(item.amount);
+                            itemFrequency[itemName] = (itemFrequency[itemName] || 0) + 1;
+                        }
+                    });
+                }
+            });
+
+            const topItems = Object.entries(itemData)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 24); // Show top 24 products
+
+            // Create product cards
+            const cards = topItems.map(([name, amount], index) => {
+                const frequency = itemFrequency[name] || 0;
+                const imageUrl = getProductImage(name);
+                const emoji = getProductEmoji(name);
+                const shortName = name.length > 40 ? name.substring(0, 37) + '...' : name;
+                const cardId = `product-${index}`;
+                
+                return `
+                    <div class="product-card" style="animation: fadeIn 0.5s ease-in ${index * 0.05}s both;" id="${cardId}">
+                        <div class="product-image-container">
+                            <img src="${imageUrl}" 
+                                 alt="${name}" 
+                                 class="product-image"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 onload="this.nextElementSibling.style.display='none';">
+                            <div class="image-placeholder" style="display: none;">${emoji}</div>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name" title="${name}">${shortName}</div>
+                            <div class="product-stats">
+                                <span class="product-amount">$${amount.toFixed(2)}</span>
+                                <span class="product-frequency">${frequency}x</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            gallery.innerHTML = cards.join('');
+            
+            // Add fade-in animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function getDayOfWeek(dateString) {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            return days[new Date(dateString).getDay()];
+        }
+
+        function getHourOfDay(dateTimeString) {
+            if (!dateTimeString) return 'Unknown';
+            const hour = new Date(dateTimeString).getHours();
+            if (hour < 6) return 'Late Night (12-6 AM)';
+            if (hour < 12) return 'Morning (6-12 PM)';
+            if (hour < 18) return 'Afternoon (12-6 PM)';
+            return 'Evening (6-12 AM)';
+        }
+
+        function categorizeItem(itemName) {
+            const name = (itemName || '').toLowerCase();
+            if (name.includes('milk') || name.includes('cheese') || name.includes('yogurt') || name.includes('eggs')) return 'Dairy';
+            if (name.includes('banana') || name.includes('apple') || name.includes('grape') || name.includes('orange') || name.includes('lemon') || name.includes('mandarin') || name.includes('cucumber') || name.includes('tomato') || name.includes('spinach') || name.includes('onion') || name.includes('carrot') || name.includes('peas') || name.includes('mushroom') || name.includes('avocado')) return 'Produce';
+            if (name.includes('chicken') || name.includes('beef') || name.includes('pork') || name.includes('fish') || name.includes('shrimp') || name.includes('tilapia') || name.includes('thigh')) return 'Meat/Seafood';
+            if (name.includes('rice') || name.includes('pasta') || name.includes('bread') || name.includes('bun') || name.includes('cereal')) return 'Grains';
+            if (name.includes('nut') || name.includes('seed') || name.includes('almond') || name.includes('walnut') || name.includes('cashew') || name.includes('chia')) return 'Nuts/Seeds';
+            if (name.includes('chocolate') || name.includes('candy') || name.includes('snack')) return 'Snacks';
+            if (name.includes('soap') || name.includes('detergent') || name.includes('dish') || name.includes('cleaner') || name.includes('ziploc') || name.includes('palmolive')) return 'Household';
+            if (name.includes('tire') || name.includes('service')) return 'Auto';
+            return 'Other';
+        }
+
+        function calculateStats() {
+            const stats = {
+                totalSpent: 0,
+                totalTransactions: costcoData.length,
+                totalItems: 0,
+                totalTax: 0,
+                averageTransaction: 0,
+                largestTransaction: 0,
+                smallestTransaction: Infinity,
+                totalSavings: 0,
+                averageItemsPerTransaction: 0,
+                averageTaxRate: 0,
+                totalRefunds: 0,
+                spendingVelocity: { daily: 0, weekly: 0, monthly: 0 }
+            };
+
+            const dates = [];
+            const salesOnly = costcoData.filter(t => t.transactionType === 'Sales');
+
+            salesOnly.forEach(transaction => {
+                const total = Math.abs(transaction.total);
+                stats.totalSpent += total;
+                stats.totalItems += Math.abs(transaction.totalItemCount || 0);
+                stats.totalTax += Math.abs(transaction.taxes || 0);
+                stats.totalSavings += transaction.instantSavings || 0;
+                dates.push(new Date(transaction.transactionDate));
+                
+                if (total > stats.largestTransaction) {
+                    stats.largestTransaction = total;
+                }
+                if (total < stats.smallestTransaction) {
+                    stats.smallestTransaction = total;
+                }
+            });
+
+            costcoData.forEach(t => {
+                if (t.transactionType === 'Refund') {
+                    stats.totalRefunds += Math.abs(t.total);
+                }
+            });
+
+            stats.averageTransaction = stats.totalSpent / salesOnly.length;
+            stats.averageItemsPerTransaction = stats.totalItems / salesOnly.length;
+            
+            const totalSubtotal = salesOnly.reduce((sum, t) => sum + Math.abs(t.subTotal || 0), 0);
+            stats.averageTaxRate = totalSubtotal > 0 ? (stats.totalTax / totalSubtotal) * 100 : 0;
+
+            // Calculate spending velocity
+            if (dates.length > 0) {
+                dates.sort((a, b) => a - b);
+                const firstDate = dates[0];
+                const lastDate = dates[dates.length - 1];
+                const daysDiff = Math.max(1, (lastDate - firstDate) / (1000 * 60 * 60 * 24));
+                stats.spendingVelocity.daily = stats.totalSpent / daysDiff;
+                stats.spendingVelocity.weekly = stats.spendingVelocity.daily * 7;
+                stats.spendingVelocity.monthly = stats.spendingVelocity.daily * 30;
+            }
+
+            // Update stats cards
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <h3>Total Spent</h3>
+                    <div class="value">$${stats.totalSpent.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Transactions</h3>
+                    <div class="value">${stats.totalTransactions}</div>
+                    <div class="sub-value">${salesOnly.length} Sales, ${costcoData.length - salesOnly.length} Refunds</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Transaction</h3>
+                    <div class="value">$${stats.averageTransaction.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Items</h3>
+                    <div class="value">${stats.totalItems}</div>
+                    <div class="sub-value">Avg: ${stats.averageItemsPerTransaction.toFixed(1)} per transaction</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Tax Paid</h3>
+                    <div class="value">$${stats.totalTax.toFixed(2)}</div>
+                    <div class="sub-value">Avg Rate: ${stats.averageTaxRate.toFixed(2)}%</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Largest Transaction</h3>
+                    <div class="value">$${stats.largestTransaction.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Smallest Transaction</h3>
+                    <div class="value">$${stats.smallestTransaction.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Savings</h3>
+                    <div class="value">$${stats.totalSavings.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Daily Spending</h3>
+                    <div class="value">$${stats.spendingVelocity.daily.toFixed(2)}</div>
+                    <div class="sub-value">Per day average</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Weekly Spending</h3>
+                    <div class="value">$${stats.spendingVelocity.weekly.toFixed(2)}</div>
+                    <div class="sub-value">Per week average</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Monthly Spending</h3>
+                    <div class="value">$${stats.spendingVelocity.monthly.toFixed(2)}</div>
+                    <div class="sub-value">Per month average</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Refunds</h3>
+                    <div class="value">$${stats.totalRefunds.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        function createCharts() {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            charts = {};
+
+            const salesData = costcoData.filter(t => t.transactionType === 'Sales');
+
+            // Spending Over Time
+            const spendingData = salesData
+                .sort((a, b) => new Date(a.transactionDate) - new Date(b.transactionDate))
+                .map(t => ({
+                    date: t.transactionDate,
+                    total: Math.abs(t.total)
+                }));
+
+            charts.spending = new Chart(document.getElementById('spendingChart'), {
+                type: 'line',
+                data: {
+                    labels: spendingData.map(d => d.date),
+                    datasets: [{
+                        label: 'Spending ($)',
+                        data: spendingData.map(d => d.total),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Monthly Spending
+            const monthlyData = {};
+            salesData.forEach(t => {
+                const month = t.transactionDate.substring(0, 7);
+                monthlyData[month] = (monthlyData[month] || 0) + Math.abs(t.total);
+            });
+
+            const sortedMonths = Object.keys(monthlyData).sort();
+            charts.monthly = new Chart(document.getElementById('monthlyChart'), {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [{
+                        label: 'Monthly Spending ($)',
+                        data: sortedMonths.map(m => monthlyData[m]),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Spending by Warehouse
+            const warehouseData = {};
+            salesData.forEach(t => {
+                const warehouse = t.warehouseName || 'Unknown';
+                warehouseData[warehouse] = (warehouseData[warehouse] || 0) + Math.abs(t.total);
+            });
+
+            charts.warehouse = new Chart(document.getElementById('warehouseChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(warehouseData),
+                    datasets: [{
+                        data: Object.values(warehouseData),
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Day of Week
+            const dayOfWeekData = {};
+            salesData.forEach(t => {
+                const day = getDayOfWeek(t.transactionDate);
+                dayOfWeekData[day] = (dayOfWeekData[day] || 0) + Math.abs(t.total);
+            });
+
+            const dayOrder = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            charts.dayOfWeek = new Chart(document.getElementById('dayOfWeekChart'), {
+                type: 'bar',
+                data: {
+                    labels: dayOrder.filter(d => dayOfWeekData[d]),
+                    datasets: [{
+                        label: 'Spending ($)',
+                        data: dayOrder.filter(d => dayOfWeekData[d]).map(d => dayOfWeekData[d] || 0),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Time of Day
+            const timeOfDayData = {};
+            salesData.forEach(t => {
+                const time = getHourOfDay(t.transactionDateTime);
+                timeOfDayData[time] = (timeOfDayData[time] || 0) + Math.abs(t.total);
+            });
+
+            charts.timeOfDay = new Chart(document.getElementById('timeOfDayChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(timeOfDayData),
+                    datasets: [{
+                        label: 'Spending ($)',
+                        data: Object.values(timeOfDayData),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Transaction Size Distribution
+            const sizeRanges = {
+                '$0-25': 0,
+                '$25-50': 0,
+                '$50-100': 0,
+                '$100-200': 0,
+                '$200+': 0
+            };
+
+            salesData.forEach(t => {
+                const total = Math.abs(t.total);
+                if (total < 25) sizeRanges['$0-25']++;
+                else if (total < 50) sizeRanges['$25-50']++;
+                else if (total < 100) sizeRanges['$50-100']++;
+                else if (total < 200) sizeRanges['$100-200']++;
+                else sizeRanges['$200+']++;
+            });
+
+            charts.transactionSize = new Chart(document.getElementById('transactionSizeChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(sizeRanges),
+                    datasets: [{
+                        label: 'Number of Transactions',
+                        data: Object.values(sizeRanges),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Transaction Types
+            const typeData = {};
+            costcoData.forEach(t => {
+                const type = t.transactionType || 'Unknown';
+                typeData[type] = (typeData[type] || 0) + 1;
+            });
+
+            charts.transactionType = new Chart(document.getElementById('transactionTypeChart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(typeData),
+                    datasets: [{
+                        data: Object.values(typeData),
+                        backgroundColor: ['#667eea', '#dc3545', '#28a745']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Items per Transaction
+            const itemsPerTransaction = {};
+            salesData.forEach(t => {
+                const count = Math.abs(t.totalItemCount || 0);
+                itemsPerTransaction[count] = (itemsPerTransaction[count] || 0) + 1;
+            });
+
+            charts.itemsPerTransaction = new Chart(document.getElementById('itemsPerTransactionChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(itemsPerTransaction).sort((a, b) => a - b).slice(0, 15),
+                    datasets: [{
+                        label: 'Number of Transactions',
+                        data: Object.keys(itemsPerTransaction).sort((a, b) => a - b).slice(0, 15).map(k => itemsPerTransaction[k]),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Tax Rate Analysis
+            const taxRateData = [];
+            salesData.forEach(t => {
+                const subtotal = Math.abs(t.subTotal || 0);
+                const tax = Math.abs(t.taxes || 0);
+                if (subtotal > 0) {
+                    taxRateData.push((tax / subtotal) * 100);
+                }
+            });
+
+            const taxRanges = {
+                '0-2%': 0,
+                '2-4%': 0,
+                '4-6%': 0,
+                '6-8%': 0,
+                '8%+': 0
+            };
+
+            taxRateData.forEach(rate => {
+                if (rate < 2) taxRanges['0-2%']++;
+                else if (rate < 4) taxRanges['2-4%']++;
+                else if (rate < 6) taxRanges['4-6%']++;
+                else if (rate < 8) taxRanges['6-8%']++;
+                else taxRanges['8%+']++;
+            });
+
+            charts.taxRate = new Chart(document.getElementById('taxRateChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(taxRanges),
+                    datasets: [{
+                        label: 'Number of Transactions',
+                        data: Object.values(taxRanges),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Savings Over Time
+            const savingsData = salesData
+                .filter(t => t.instantSavings > 0)
+                .sort((a, b) => new Date(a.transactionDate) - new Date(b.transactionDate))
+                .map(t => ({
+                    date: t.transactionDate,
+                    savings: t.instantSavings || 0
+                }));
+
+            charts.savings = new Chart(document.getElementById('savingsChart'), {
+                type: 'line',
+                data: {
+                    labels: savingsData.map(d => d.date),
+                    datasets: [{
+                        label: 'Savings ($)',
+                        data: savingsData.map(d => d.savings),
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Top Items by Total Spent
+            const itemData = {};
+            salesData.forEach(t => {
+                if (t.itemArray) {
+                    t.itemArray.forEach(item => {
+                        if (item.amount && item.amount > 0) {
+                            const itemName = item.itemDescription01 || 'Unknown';
+                            itemData[itemName] = (itemData[itemName] || 0) + Math.abs(item.amount);
+                        }
+                    });
+                }
+            });
+
+            const topItems = Object.entries(itemData)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 20);
+
+            charts.topItems = new Chart(document.getElementById('topItemsChart'), {
+                type: 'bar',
+                data: {
+                    labels: topItems.map(i => i[0].substring(0, 35)),
+                    datasets: [{
+                        label: 'Amount Spent ($)',
+                        data: topItems.map(i => i[1]),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true } }
+                }
+            });
+
+            // Top Items by Frequency
+            const itemFrequency = {};
+            salesData.forEach(t => {
+                if (t.itemArray) {
+                    t.itemArray.forEach(item => {
+                        if (item.amount && item.amount > 0) {
+                            const itemName = item.itemDescription01 || 'Unknown';
+                            itemFrequency[itemName] = (itemFrequency[itemName] || 0) + 1;
+                        }
+                    });
+                }
+            });
+
+            const topFrequentItems = Object.entries(itemFrequency)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 20);
+
+            charts.topItemsFrequency = new Chart(document.getElementById('topItemsFrequencyChart'), {
+                type: 'bar',
+                data: {
+                    labels: topFrequentItems.map(i => i[0].substring(0, 35)),
+                    datasets: [{
+                        label: 'Times Purchased',
+                        data: topFrequentItems.map(i => i[1]),
+                        backgroundColor: '#764ba2'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true } }
+                }
+            });
+
+            // Most Expensive Single Items
+            const expensiveItems = [];
+            salesData.forEach(t => {
+                if (t.itemArray) {
+                    t.itemArray.forEach(item => {
+                        if (item.amount && item.amount > 0) {
+                            expensiveItems.push({
+                                name: item.itemDescription01 || 'Unknown',
+                                price: Math.abs(item.amount)
+                            });
+                        }
+                    });
+                }
+            });
+
+            expensiveItems.sort((a, b) => b.price - a.price);
+            const topExpensive = expensiveItems.slice(0, 20);
+
+            charts.expensiveItems = new Chart(document.getElementById('expensiveItemsChart'), {
+                type: 'bar',
+                data: {
+                    labels: topExpensive.map(i => i.name.substring(0, 35)),
+                    datasets: [{
+                        label: 'Price ($)',
+                        data: topExpensive.map(i => i.price),
+                        backgroundColor: '#f093fb'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function populateTransactionsTable() {
+            const tbody = document.getElementById('transactionsBody');
+            const sortedData = [...costcoData].sort((a, b) => 
+                new Date(b.transactionDate + 'T' + (b.transactionDateTime?.split('T')[1] || '00:00:00')) - 
+                new Date(a.transactionDate + 'T' + (a.transactionDateTime?.split('T')[1] || '00:00:00'))
+            );
+
+            tbody.innerHTML = sortedData.slice(0, 30).map(t => {
+                const total = t.total;
+                const isNegative = total < 0;
+                const className = isNegative ? 'negative' : 'positive';
+                const time = t.transactionDateTime ? t.transactionDateTime.split('T')[1]?.substring(0, 5) : 'N/A';
+                
+                return `
+                    <tr>
+                        <td>${t.transactionDate}</td>
+                        <td>${time}</td>
+                        <td>${t.warehouseName || 'N/A'}</td>
+                        <td>${t.totalItemCount || 0}</td>
+                        <td>$${Math.abs(t.subTotal || 0).toFixed(2)}</td>
+                        <td>$${Math.abs(t.taxes || 0).toFixed(2)}</td>
+                        <td class="${className}">$${Math.abs(total).toFixed(2)}</td>
+                        <td>${t.transactionType || 'N/A'}</td>
+                        <td>$${(t.instantSavings || 0).toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "name": "costco-expense-dashboard",
+  "version": "1.0.0",
+  "description": "A comprehensive, cross-platform web-based dashboard to analyze your Costco spending data with beautiful visualizations and detailed insights",
+  "main": "costco-dashboard.html",
+  "scripts": {
+    "start": "./start-server.sh",
+    "start:windows": "start-server.bat",
+    "start:ps": "powershell -ExecutionPolicy Bypass -File start-server.ps1"
+  },
+  "keywords": [
+    "costco",
+    "expense",
+    "dashboard",
+    "analytics",
+    "visualization",
+    "spending",
+    "receipt",
+    "finance",
+    "personal-finance",
+    "data-analysis"
+  ],
+  "author": "Costco Expense Dashboard Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/costco-dashboard-package.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/costco-dashboard-package/issues"
+  },
+  "homepage": "https://github.com/yourusername/costco-dashboard-package#readme",
+  "files": [
+    "costco-dashboard.html",
+    "download-costco-receipts.js",
+    "start-server.sh",
+    "start-server.bat",
+    "start-server.ps1",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
+

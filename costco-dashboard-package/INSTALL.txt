@@ -1,0 +1,82 @@
+═══════════════════════════════════════════════════════════════
+  Costco Expense Dashboard - Installation & Setup Guide
+═══════════════════════════════════════════════════════════════
+
+NO INSTALLATION REQUIRED! This tool works out of the box.
+
+═══════════════════════════════════════════════════════════════
+  QUICK START (Easiest Method)
+═══════════════════════════════════════════════════════════════
+
+1. Double-click: costco-dashboard.html
+2. Click "Load JSON File" button
+3. Select your Costco JSON file
+4. Done! Your dashboard is ready.
+
+═══════════════════════════════════════════════════════════════
+  WITH SERVER (Auto-loads files)
+═══════════════════════════════════════════════════════════════
+
+Windows:
+  → Double-click: start-server.bat
+  → Open: http://localhost:8000/costco-dashboard.html
+
+macOS/Linux:
+  → Open Terminal
+  → Run: ./start-server.sh
+  → Open: http://localhost:8000/costco-dashboard.html
+
+═══════════════════════════════════════════════════════════════
+  SYSTEM REQUIREMENTS
+═══════════════════════════════════════════════════════════════
+
+Minimum (Standalone Mode):
+  ✓ Modern web browser (Chrome, Firefox, Safari, Edge)
+  ✓ That's it!
+
+Optional (Server Mode):
+  ✓ Python 3 (recommended) OR
+  ✓ Node.js OR
+  ✓ PHP
+
+Most systems already have Python 3 installed.
+
+═══════════════════════════════════════════════════════════════
+  FILE STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+costco-dashboard-package/
+├── costco-dashboard.html    ← Main dashboard (double-click this!)
+├── start-server.sh          ← macOS/Linux launcher
+├── start-server.bat         ← Windows launcher
+├── start-server.ps1         ← Windows PowerShell launcher
+├── README.md                ← Full documentation
+├── LAUNCH.md                ← Quick start guide
+└── Your JSON files go here
+
+═══════════════════════════════════════════════════════════════
+  TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+Problem: "No HTTP server found"
+Solution: Use standalone mode - just open costco-dashboard.html
+
+Problem: Images not loading
+Solution: Need internet connection for product images (optional feature)
+
+Problem: CORS errors
+Solution: Use server mode instead of opening file directly
+
+Problem: Port 8000 in use
+Solution: Close other apps or modify PORT in launcher scripts
+
+═══════════════════════════════════════════════════════════════
+  SUPPORT
+═══════════════════════════════════════════════════════════════
+
+See README.md for detailed documentation and features.
+
+═══════════════════════════════════════════════════════════════
+
+Enjoy analyzing your Costco expenses! 🛒📊
+

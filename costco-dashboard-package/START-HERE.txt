@@ -1,0 +1,62 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║     🛒 COSTCO EXPENSE DASHBOARD - START HERE 🛒              ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────┐
+│  THE EASIEST WAY (No Setup Required!)                        │
+└─────────────────────────────────────────────────────────────┘
+
+  1. Double-click: costco-dashboard.html
+  2. Click "Load JSON File" button
+  3. Select your Costco JSON file
+  4. Done! Your dashboard is ready.
+
+  That's it! No server, no installation, no dependencies!
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  WITH SERVER (Auto-loads files automatically)                │
+└─────────────────────────────────────────────────────────────┘
+
+  Windows:
+    → Double-click: start-server.bat
+    → Open browser: http://localhost:8000/costco-dashboard.html
+
+  macOS/Linux:
+    → Open Terminal
+    → Run: ./start-server.sh
+    → Open browser: http://localhost:8000/costco-dashboard.html
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  NEED HELP?                                                  │
+└─────────────────────────────────────────────────────────────┘
+
+  📖 README.md        - Complete documentation
+  🚀 LAUNCH.md        - Quick start guide
+  📋 INSTALL.txt      - Installation & setup
+  📦 PACKAGE-INFO.md  - Package details
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  WHAT YOU GET                                                │
+└─────────────────────────────────────────────────────────────┘
+
+  ✓ Comprehensive expense analytics
+  ✓ 15+ interactive visualizations
+  ✓ Product image gallery
+  ✓ Spending trends & patterns
+  ✓ Tax & savings analysis
+  ✓ Cross-platform support
+  ✓ Zero dependencies (standalone mode)
+
+
+═══════════════════════════════════════════════════════════════
+
+  Ready to analyze your Costco expenses? 
+  Just double-click costco-dashboard.html and get started!
+
+═══════════════════════════════════════════════════════════════
+
